@@ -1,0 +1,60 @@
+# Personal AI
+
+A fast, customizable, free-first Windows voice-and-screen desktop AI assistant built on Electron, Gemini Live (or local LLMs like Ollama/LM Studio), and Win32 automation.
+
+> Based on [Opensky](https://github.com/saadkamal/opensky) (MIT License — original copyright notice preserved in [LICENSE](LICENSE)).
+
+## Highlights
+
+- **100% Free-First:** Works with a free **Gemini API key** (Google AI Studio) or local **Ollama / LM Studio**, plus built-in Gemini voices, offline Windows TTS, or an optional free **Fish Audio** (`s2.1-pro-free`) cloned voice.
+- **Privacy-First:** API keys are read from environment variables or stored encrypted on-device — never committed to git. Personal audio clips (`voice/samples/`), TTS caches (`tts-cache/`), and settings (`preferences.json`) are gitignored.
+- **Low-Latency Voice Pipeline:**
+  - **Persistent RAM + disk LRU TTS cache** (~0.1 ms RAM / ~3 ms disk for repeated replies).
+  - **Overlapped Gemini → TTS prefetch** (starts synthesizing sentence 1 while sentence 2 streams).
+  - **Sentence-first playback** with parallel next-sentence prefetch & instant barge-in cancellation (`ttsCancel`).
+  - **TLS/DNS pre-warming** for both Gemini Live and custom TTS endpoints.
+- **Adaptive Screen Capture:** Faster background listening frames (`1280` max, JPEG `0.76`), sharp active turn frames (`1600` max, `0.86`), and crisp zoom crops (`1920` max, `0.92`), with toggleable offscreen `0–1000` coordinate grid.
+- **Continuous `Ctrl+Space` Listening:** Press `Ctrl+Space` to summon and start listening immediately across commands until you press it again.
+- **Customizable Assistant Name:** Change your assistant's name right in **Settings → Assistant name**.
+- **Instant Local Windows Commands (0 ms AI latency):**
+  - App launching (`open <app>` via taskbar restore or Windows Search), window controls (`minimize`/`maximize`/`snap left`/`snap right`/`restore`/`show desktop`/`switch to <app>`), media & volume keys, safe `https://` web shortcuts, click-and-drag, and instant local system info (`time`, `date`, `battery`, `memory`, `disk`, `status`).
+
+## Voice Cloning & Custom Voices
+
+Go to **Settings → Voice → Voice output → Custom** to connect:
+
+- **Fish Audio** (`https://api.fish.audio/v1/tts?model=s2.1-pro-free`, env var `FISH_API_KEY`) — free tier under fair-use limits.
+- **Cartesia** (`https://api.cartesia.ai`, env var `CARTESIA_API_KEY`) — ultra-low-latency cloning (paid plan required for cloning).
+- **ElevenLabs** (`https://api.elevenlabs.io`, env var `ELEVENLABS_API_KEY`).
+- **Google Colab T4 / local server** — see [voice/README.md](voice/README.md) and [voice/ultron_voice_clone_colab.ipynb](voice/ultron_voice_clone_colab.ipynb).
+
+> **Consent required:** Only clone voices that you own or have explicit permission to use. Never commit personal audio clips, Voice IDs, or API keys.
+
+## Run Locally
+
+```powershell
+git clone https://github.com/aeklawayaraj/personal-ai.git
+cd personal-ai
+npm install
+npm start
+```
+
+Set your API keys privately in Windows User environment variables (or configure Gemini in Settings):
+
+```powershell
+$k = Read-Host "Paste FISH_API_KEY" -AsSecureString
+[Environment]::SetEnvironmentVariable("FISH_API_KEY", [Net.NetworkCredential]::new("", $k).Password, "User")
+$k = $null
+```
+
+### Tests & Formatting
+
+```powershell
+npm run check
+# or targeted:
+node --test test/ultron-voice.test.js test/windows-jarvis.test.js
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE). Built with gratitude on top of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors.
