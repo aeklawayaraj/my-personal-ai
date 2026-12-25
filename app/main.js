@@ -3371,7 +3371,9 @@ function connect() {
       if (isWorkflow(text)) return inPlace(() => runWorkflow(text, true));
       const stripped = withoutCommandPrefix(text, assistantNameOf(config));
       if (config.memoryEnabled !== false) {
-        const memReply = handleMemoryCommand(stripped, getMemory());
+        const memReply = handleMemoryCommand(stripped, getMemory(), {
+          source: "voice",
+        });
         if (memReply) {
           if (config.voiceReply !== false) ui("speak", memReply);
           return memReply;
@@ -3458,13 +3460,27 @@ function connect() {
       }
       if (message.startsWith("Paused · ")) return stop(message);
       const reply = tr(message);
+      let memNote = "";
       if (config.memoryEnabled !== false) {
-        if (heard) getMemory().addMessage("user", heard, "voice");
-        if (reply) getMemory().addMessage("assistant", reply, "ai");
+        if (heard) {
+          const memStripped = withoutCommandPrefix(
+            heard,
+            assistantNameOf(config),
+          );
+          memNote =
+            handleMemoryCommand(memStripped, getMemory(), {
+              onlyWrite: true,
+              source: "voice",
+            }) || "";
+        }
+        if (!memNote) {
+          if (heard) getMemory().addMessage("user", heard, "voice");
+          if (reply) getMemory().addMessage("assistant", reply, "ai");
+        }
       }
       finish(
-        reply,
-        acted && message.length <= 48 && !/[\n?]/.test(message)
+        memNote ? (reply ? `${reply}\n${memNote}` : memNote) : reply,
+        !memNote && acted && message.length <= 48 && !/[\n?]/.test(message)
           ? "done"
           : "reply",
       );
@@ -4154,7 +4170,9 @@ ipcMain.on("command", (event, input, editor) => {
   }
   const memStripped = withoutCommandPrefix(input, assistantNameOf(config));
   if (config.memoryEnabled !== false) {
-    const memReply = handleMemoryCommand(memStripped, getMemory());
+    const memReply = handleMemoryCommand(memStripped, getMemory(), {
+      source: "text",
+    });
     if (memReply) {
       finish(memReply, "reply");
       if (config.voiceReply !== false) ui("speak", memReply);
