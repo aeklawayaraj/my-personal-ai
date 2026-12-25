@@ -1058,6 +1058,7 @@ function settingsBack() {
 // is being typed and the focused control.
 function applyPrefs(next) {
   prefs = next;
+  if (typeof applyTheme === "function") applyTheme(prefs?.accentTheme);
   input.lang = prefs.language === "auto" ? "" : prefs.language;
   refresh();
   if (

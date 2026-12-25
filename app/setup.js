@@ -135,6 +135,8 @@ function go(next, problem = "") {
   if (next !== "access" || problem) accessChecked = false;
   scene.climb(heights[next]);
   $("win").classList.toggle("bright", next === "ready");
+  $("win").classList.toggle("pai-mode", next === "welcome");
+  if (typeof applyTheme === "function") applyTheme(prefs?.accentTheme);
   rail();
   sky.send("step", next);
   screens[next]();
@@ -173,30 +175,288 @@ const spoken = () => prefs.voice;
 
 const screens = {
   welcome() {
-    const text = h("span");
-    const mark = h("i.st");
-    const canvas = h("canvas");
-    const stop = h("i.rnd.stop", { "aria-hidden": "true" }, draw("stop"));
-    const bar = h(
-      ".sample.surface",
-      { "aria-hidden": "true" },
-      h("img", { src: "../assets/icon.svg", alt: "" }),
-      text,
-      canvas,
-      mark,
-      stop,
+    let selectedTheme =
+      typeof validTheme === "function" && validTheme(prefs.accentTheme)
+        ? prefs.accentTheme
+        : defaultTheme;
+    let selectedPersona =
+      typeof validPersona === "function" &&
+      prefs.persona &&
+      prefs.persona !== "custom"
+        ? prefs.persona
+        : "bold";
+    let selectedVoice = ["gemini", "windows", "custom"].includes(prefs.ttsMode)
+      ? prefs.ttsMode
+      : "gemini";
+    let saving = false;
+
+    const envGemini = prefs.credentials?.gemini?.env || "";
+    const envRouter = prefs.credentials?.openrouter?.env || "";
+    const savedGemini = !!prefs.credentials?.gemini?.saved;
+
+    applyTheme(selectedTheme);
+
+    const nameInput = h("input.pai-input", {
+      type: "text",
+      placeholder: "e.g. Ultron, Jarvis, Nova",
+      value: prefs.assistantName || "",
+      maxlength: "32",
+      autocomplete: "off",
+      spellcheck: "false",
+    });
+    const keyInput = h("input.pai-input", {
+      type: "password",
+      placeholder: envGemini
+        ? `Using ${envGemini} automatically`
+        : savedGemini
+          ? "Gemini key saved — leave blank to keep"
+          : "Paste Gemini (AQ./AIza…) or OpenRouter (sk-or-…) key",
+      autocomplete: "off",
+      spellcheck: "false",
+    });
+    const customVoiceId = h("input.pai-input", {
+      type: "text",
+      placeholder: "Fish Audio Voice ID",
+      value: prefs.ttsVoiceId || "",
+      autocomplete: "off",
+      spellcheck: "false",
+    });
+    const customKeyEnv = h("input.pai-input", {
+      type: "text",
+      placeholder: "API key env (e.g. FISH_API_KEY)",
+      value: prefs.ttsApiKeyEnv || "FISH_API_KEY",
+      autocomplete: "off",
+      spellcheck: "false",
+    });
+    const customBox = h(
+      "div.pai-custom",
+      { hidden: selectedVoice !== "custom" },
+      customVoiceId,
+      customKeyEnv,
     );
+    const errEl = h("div.pai-err", { role: "alert" });
+    const badge =
+      envGemini || envRouter || savedGemini
+        ? h(
+            "div.pai-badge",
+            null,
+            envGemini
+              ? `✓ ${envGemini} detected — just click Continue`
+              : envRouter
+                ? `✓ ${envRouter} detected — just click Continue`
+                : "✓ Saved API key ready — just click Continue",
+          )
+        : null;
+
+    const swatchButtons = themeIds.map((id) => {
+      const btnSwatch = h("button.pai-swatch", {
+        type: "button",
+        title: themes[id].label,
+        "aria-label": themes[id].label + " theme",
+        style: `--swatch:${themes[id].accent}`,
+        onclick: () => {
+          selectedTheme = id;
+          applyTheme(id);
+          for (const [k, el] of swatchEntries)
+            el.classList.toggle("on", k === id);
+        },
+      });
+      return [id, btnSwatch];
+    });
+    const swatchEntries = swatchButtons;
+    const syncSwatches = () => {
+      for (const [k, el] of swatchEntries)
+        el.classList.toggle("on", k === selectedTheme);
+    };
+    syncSwatches();
+
+    const personaEntries = Object.entries(personas).map(([id, p]) => {
+      const chip = h(
+        "button.pai-chip",
+        {
+          type: "button",
+          onclick: () => {
+            selectedPersona = id;
+            selectedTheme = p.theme;
+            applyTheme(selectedTheme);
+            syncSwatches();
+            syncPersonas();
+            if (!nameInput.value.trim()) nameInput.placeholder = p.defaultName;
+          },
+        },
+        p.label,
+      );
+      return [id, chip];
+    });
+    const syncPersonas = () => {
+      for (const [k, el] of personaEntries)
+        el.classList.toggle("on", k === selectedPersona);
+    };
+    syncPersonas();
+
+    const voiceChoices = [
+      ["gemini", "Gemini voice (fast, free)"],
+      ["windows", "Windows offline"],
+      ["custom", "Fish Audio / Cloned"],
+    ];
+    const voiceEntries = voiceChoices.map(([id, label]) => {
+      const chip = h(
+        "button.pai-chip",
+        {
+          type: "button",
+          onclick: () => {
+            selectedVoice = id;
+            syncVoices();
+            customBox.hidden = id !== "custom";
+          },
+        },
+        label,
+      );
+      return [id, chip];
+    });
+    const syncVoices = () => {
+      for (const [k, el] of voiceEntries)
+        el.classList.toggle("on", k === selectedVoice);
+    };
+    syncVoices();
+
+    const nextBtn = primary(tr("Continue"), async () => {
+      if (saving) return;
+      errEl.textContent = "";
+      const rawKey = keyInput.value.trim();
+      let connection = "gemini";
+      let model = "gemini-4-live";
+      if (rawKey.startsWith("sk-or-")) {
+        connection = "routerlive";
+        model = "google/gemini-3.8-live";
+      } else if (!rawKey && !envGemini && !savedGemini && envRouter) {
+        connection = "routerlive";
+        model = "google/gemini-3.8-live";
+      }
+      if (!rawKey && !envGemini && !savedGemini && !envRouter) {
+        errEl.textContent =
+          "Paste a free Gemini or OpenRouter API key to continue.";
+        keyInput.focus();
+        return;
+      }
+      if (rawKey && connection === "gemini" && envGemini) {
+        errEl.textContent = `Windows ${envGemini} is already active — clear the box to use it automatically.`;
+        return;
+      }
+      saving = true;
+      nextBtn.disabled = true;
+      nextBtn.textContent = tr("Connecting");
+      try {
+        await sky.invoke("set", "accentTheme", selectedTheme);
+        if (nameInput.value.trim())
+          await sky.invoke("set", "assistantName", nameInput.value.trim());
+        await sky.invoke("set", "persona", selectedPersona);
+        await sky.invoke(
+          "set",
+          "preferences",
+          personas[selectedPersona].prompt,
+        );
+        await sky.invoke("set", "ttsMode", selectedVoice);
+        if (selectedVoice === "custom") {
+          await sky.invoke(
+            "set",
+            "ttsEndpoint",
+            prefs.ttsEndpoint ||
+              "https://api.fish.audio/v1/tts?model=s2.1-pro-free",
+          );
+          if (customVoiceId.value.trim())
+            await sky.invoke("set", "ttsVoiceId", customVoiceId.value.trim());
+          if (customKeyEnv.value.trim())
+            await sky.invoke("set", "ttsApiKeyEnv", customKeyEnv.value.trim());
+        }
+        await sky.invoke("connect", { connection, model, key: rawKey });
+        await sky.invoke("setup", "finish");
+      } catch (err) {
+        errEl.textContent =
+          err?.message || "Could not connect. Check your API key.";
+        saving = false;
+        nextBtn.disabled = false;
+        nextBtn.textContent = tr("Continue");
+      }
+    });
+
+    keyInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        nextBtn.click();
+      }
+    });
+
+    const title = h("h1.pai-title", { tabindex: "-1" }, "Personal AI");
     show(
-      h(".stage.in", null, bar),
-      copy(
-        tr("Your computer, by voice"),
-        tr(
-          "Say what you want, or type it. Opensky sees your screen and does the clicking.",
+      h(
+        "div.pai-wrap",
+        null,
+        h(
+          "div.pai-head",
+          null,
+          h("div.pai-orb", { "aria-hidden": "true" }),
+          h(
+            "div",
+            null,
+            title,
+            h(
+              "p.pai-sub",
+              null,
+              "Pick your style, paste your free API key, and continue.",
+            ),
+          ),
+        ),
+        h(
+          "div.pai-card",
+          null,
+          h(
+            "div.pai-row",
+            null,
+            h("div", null, h("label.pai-label", null, "AI Name"), nameInput),
+            h(
+              "div",
+              null,
+              h("label.pai-label", null, "Theme Color"),
+              h("div.pai-swatches", null, ...swatchEntries.map(([, el]) => el)),
+            ),
+          ),
+          h(
+            "div",
+            null,
+            h("label.pai-label", null, "Personality"),
+            h("div.pai-chips", null, ...personaEntries.map(([, el]) => el)),
+          ),
+          h(
+            "div",
+            null,
+            h(
+              "div.pai-keyhead",
+              null,
+              h("label.pai-label", null, "API Key (Free Gemini or OpenRouter)"),
+              link("Get free Gemini key", () => sky.invoke("getKey", "google")),
+            ),
+            keyInput,
+            badge,
+          ),
+          h(
+            "div",
+            null,
+            h("label.pai-label", null, "Voice Output"),
+            h("div.pai-chips", null, ...voiceEntries.map(([, el]) => el)),
+            customBox,
+          ),
+          errEl,
+        ),
+        h(
+          "div.pai-foot",
+          null,
+          link("More options (Ollama, ChatGPT, local)", () => go("ai")),
+          h("span.gap"),
+          nextBtn,
         ),
       ),
-      foot(primary(tr("Set up Opensky"), after)),
     );
-    demo(text, canvas, mark, stop);
   },
   mic(ready = false) {
     if (prefs.platform === "linux" && !prefs.packagedVoice && !ready) {

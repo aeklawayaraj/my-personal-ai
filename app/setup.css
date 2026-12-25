@@ -1,3 +1,205 @@
+/* Personal AI single-screen setup */
+#win.pai-mode {
+  background:
+    radial-gradient(
+      circle at 18% 12%,
+      color-mix(in srgb, var(--color-sky) 36%, transparent),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 88% 88%,
+      color-mix(in srgb, var(--color-indigo) 38%, transparent),
+      transparent 54%
+    ),
+    linear-gradient(
+      160deg,
+      var(--color-surface-top),
+      var(--color-surface-bottom)
+    );
+}
+#win.pai-mode #sky,
+#win.pai-mode #scrim,
+#win.pai-mode #rail {
+  opacity: 0;
+  pointer-events: none;
+}
+.pai-wrap {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 28px 36px 24px;
+  position: relative;
+  z-index: 2;
+}
+.pai-head {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+}
+.pai-orb {
+  background: linear-gradient(
+    145deg,
+    var(--color-ice),
+    var(--color-sky) 55%,
+    var(--color-accent)
+  );
+  border-radius: 50%;
+  box-shadow: 0 0 28px var(--color-glow);
+  flex: none;
+  height: 44px;
+  width: 44px;
+}
+.pai-title {
+  font-size: var(--size-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.pai-sub {
+  color: var(--color-text-2);
+  font-size: var(--size-label);
+  margin-top: 2px;
+}
+.pai-card {
+  background: color-mix(in srgb, var(--color-well) 72%, transparent);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+}
+.pai-row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+}
+.pai-label {
+  color: var(--color-text-2);
+  display: block;
+  font-size: var(--size-caption);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.pai-input {
+  background: var(--color-well);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  box-sizing: border-box;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--size-body);
+  min-height: 38px;
+  outline: none;
+  padding: 8px 12px;
+  width: 100%;
+}
+.pai-input:focus {
+  border-color: var(--color-sky);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-sky) 30%, transparent);
+}
+.pai-swatches {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-height: 38px;
+}
+.pai-swatch {
+  background: var(--swatch, var(--color-accent));
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  height: 26px;
+  padding: 0;
+  transition: transform var(--motion-quick) var(--ease-out);
+  width: 26px;
+}
+.pai-swatch:hover {
+  transform: scale(1.1);
+}
+.pai-swatch.on {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 12px var(--color-glow);
+  transform: scale(1.12);
+}
+.pai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pai-chip {
+  background: var(--color-fill);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-2);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--size-caption);
+  padding: 6px 12px;
+}
+.pai-chip:hover {
+  background: var(--color-fill-hover);
+  color: var(--color-text);
+}
+.pai-chip.on {
+  background: var(--color-accent);
+  border-color: var(--color-sky);
+  box-shadow: 0 0 16px -4px var(--color-glow);
+  color: var(--color-text);
+}
+.pai-keyhead {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.pai-keyhead .pai-label {
+  margin-bottom: 0;
+}
+.pai-badge {
+  color: var(--color-ok);
+  font-size: var(--size-caption);
+  margin-top: 6px;
+}
+.pai-err {
+  color: var(--color-stop);
+  font-size: var(--size-caption);
+  min-height: 18px;
+}
+.pai-custom {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 6px;
+}
+.pai-foot {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+}
+.pai-foot .gap {
+  flex: 1;
+}
+.pai-foot .btn.pri {
+  background: var(--color-accent);
+  box-shadow: 0 10px 26px -10px var(--color-glow);
+  color: var(--color-text);
+  font-size: var(--size-body);
+  min-height: 42px;
+  padding: 8px 26px;
+}
+.pai-foot .btn.pri:hover {
+  background: var(--color-sky);
+}
+.pai-foot .btn.pri:disabled {
+  box-shadow: none;
+  opacity: 0.6;
+}
+/* End Personal AI setup */
+
 /* Setup, the drag helper and the practice panel. See design/COMPONENTS.md. */
 #win {
   border-radius: var(--radius-window);

@@ -677,10 +677,6 @@ const korean = {
     "Ctrl 또는 Alt를 다른 키와 함께 사용하세요.",
   Back: "뒤로",
   "Step {now} of {total}": "{total}단계 중 {now}단계",
-  "Your computer, by voice": "목소리로 쓰는 컴퓨터",
-  "Say what you want, or type it. Opensky sees your screen and does the clicking.":
-    "원하는 것을 말하거나 입력하세요. Opensky가 화면을 보고 대신 클릭합니다.",
-  "Set up Opensky": "Opensky 설정하기",
   "Voice needs one more step": "음성을 쓰려면 한 단계가 더 필요합니다",
   "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
     "Linux 앱에는 아직 내장 음성 기능이 없습니다. 짧은 안내를 따라 추가하거나 지금은 입력하세요.",
@@ -1565,10 +1561,6 @@ const simplifiedChinese = {
   "Use Ctrl or Alt with another key.": "将 Ctrl 或 Alt 与另一个键组合使用。",
   Back: "返回",
   "Step {now} of {total}": "第 {now} 步，共 {total} 步",
-  "Your computer, by voice": "用声音操作电脑",
-  "Say what you want, or type it. Opensky sees your screen and does the clicking.":
-    "说出或输入你的需求。Opensky 会查看屏幕并替你点按。",
-  "Set up Opensky": "设置 Opensky",
   "Voice needs one more step": "语音还需要一步",
   "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
     "Linux 应用尚未内置语音。你可以按简短指南添加，或者先用打字。",
@@ -2510,10 +2502,6 @@ const traditionalChinese = {
   "Use Ctrl or Alt with another key.": "將 Ctrl 或 Alt 與另一個鍵組合使用。",
   Back: "返回",
   "Step {now} of {total}": "第 {now} 步，共 {total} 步",
-  "Your computer, by voice": "用聲音操作電腦",
-  "Say what you want, or type it. Opensky sees your screen and does the clicking.":
-    "說出或輸入你的需求。Opensky 會查看螢幕並替你點按。",
-  "Set up Opensky": "設定 Opensky",
   "Voice needs one more step": "語音還需要一步",
   "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
     "Linux 應用程式尚未內建語音。你可以依簡短指南加入，或先用打字。",

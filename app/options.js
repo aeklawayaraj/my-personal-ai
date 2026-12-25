@@ -7,6 +7,7 @@ const {
   validTtsVoiceId,
   validTtsApiKeyEnv,
 } = require("./tts");
+const { validTheme, validPersona } = require("./themes");
 
 // Settings apply one at a time, as soon as someone changes them. Each has its
 // own check, so a window can't store anything else.
@@ -45,6 +46,8 @@ const options = {
   language: (value) =>
     typeof value === "string" && languageCode(value) === value,
   assistantName: validAssistantName,
+  accentTheme: validTheme,
+  persona: validPersona,
   preferences: (value) => typeof value === "string" && value.length <= 3000,
   show: (value) => ["bar", "dock", "both"].includes(value),
   setupStep: (value) =>

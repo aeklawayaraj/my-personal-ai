@@ -882,6 +882,8 @@ function settings() {
     language: languageCode(config.language),
     languages: languageCatalog(),
     assistantName: config.assistantName || "",
+    accentTheme: config.accentTheme || "purple",
+    persona: config.persona || "bold",
     preferences: config.preferences || "",
     slow: !!config.slow,
     reviewMode: reviewMode(),
@@ -994,6 +996,7 @@ handle("setup", async (action, value) => {
   if (action === "helper" && ["ctl", "scr"].includes(value))
     return setup.showHelper(value);
   if (action === "listen") {
+    if (!whisper && hearsDirectly()) return;
     if (!whisperLanguage(config.language)) throw Error("Typing only.");
     return setup.startTrial(
       (signal) => ready("whisper", fetch, signal),
