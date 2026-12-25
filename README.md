@@ -3,21 +3,24 @@
 A fast, customizable, free-first Windows voice-and-screen desktop AI assistant built on Electron, Gemini Live (or local LLMs like Ollama/LM Studio), and Win32 automation.
 
 > Based on [Opensky](https://github.com/saadkamal/opensky) (MIT License — original copyright notice preserved in [LICENSE](LICENSE)).
+>
+> **New here?** Read the step-by-step **[SETUP_GUIDE.md](SETUP_GUIDE.md)** for installation, free API keys, personalized/cloned voices, themes/logos, memory commands, and troubleshooting.
 
 ## Highlights
 
 - **100% Free-First:** Works with a free **Gemini API key** (Google AI Studio) or local **Ollama / LM Studio**, plus built-in Gemini voices, offline Windows TTS, or an optional free **Fish Audio** (`s2.1-pro-free`) cloned voice.
-- **Privacy-First:** API keys are read from environment variables or stored encrypted on-device — never committed to git. Personal audio clips (`voice/samples/`), TTS caches (`tts-cache/`), and settings (`preferences.json`) are gitignored.
+- **Privacy-First:** API keys are read from environment variables or stored encrypted on-device — never committed to git. Personal audio clips (`voice/samples/`), TTS caches (`tts-cache/`), settings (`preferences.json`), and memory (`memory.json`) are gitignored.
 - **Low-Latency Voice Pipeline:**
   - **Persistent RAM + disk LRU TTS cache** (~0.1 ms RAM / ~3 ms disk for repeated replies).
   - **Overlapped Gemini → TTS prefetch** (starts synthesizing sentence 1 while sentence 2 streams).
   - **Sentence-first playback** with parallel next-sentence prefetch & instant barge-in cancellation (`ttsCancel`).
   - **TLS/DNS pre-warming** for both Gemini Live and custom TTS endpoints.
-- **Adaptive Screen Capture:** Faster background listening frames (`1280` max, JPEG `0.76`), sharp active turn frames (`1600` max, `0.86`), and crisp zoom crops (`1920` max, `0.92`), with toggleable offscreen `0–1000` coordinate grid.
+- **Adaptive Screen Capture:** Consistent active/background frames (`1600` max, JPEG `0.82`) for accurate clicking, crisp zoom crops (`1920` max, `0.92`), and toggleable offscreen `0–1000` coordinate grid.
 - **Continuous `Ctrl+Space` Listening:** Press `Ctrl+Space` to summon and start listening immediately across commands until you press it again.
-- **Customizable Assistant Name:** Change your assistant's name right in **Settings → Assistant name**.
+- **Customizable Name, Theme, Personality & Logo:** Change your assistant's name in **Settings → Assistant name**, pick from 6 themes (`Purple`, `Pink`, `Red`, `Blue`, `Green`, `Gold`), and get a matching SVG emblem for each personality (`Bold`, `Calm`, `Playful`, `Minimal`, `Custom`).
+- **Permanent Important Memory:** Say `"save this important info: ..."` (or just `"save this important info"` after a reply) to store up to 2,000 important facts locally in `memory.json` (gitignored) while skipping useless chats and blocking passwords/keys.
 - **Instant Local Windows Commands (0 ms AI latency):**
-  - App launching (`open <app>` via taskbar restore or Windows Search), window controls (`minimize`/`maximize`/`snap left`/`snap right`/`restore`/`show desktop`/`switch to <app>`), media & volume keys, safe `https://` web shortcuts, click-and-drag, and instant local system info (`time`, `date`, `battery`, `memory`, `disk`, `status`).
+  - App launching (`open <app>` via taskbar restore or Windows Search), window & tab shortcuts (`close tab`, `close window`/`Alt+F4`, `new window`/`Ctrl+N`, `F1–F12`, `minimize`/`maximize`/`snap left`/`snap right`/`show desktop`), fast batched typing (`type ...` / `write this: ...`), media & volume keys, safe `https://` web shortcuts, click-and-drag, and instant local system info (`time`, `date`, `battery`, `memory`, `disk`, `status`).
 
 ## Voice Cloning & Custom Voices
 
