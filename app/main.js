@@ -849,6 +849,11 @@ function change(name, value) {
   )
     stop();
   if (name === "assistantName") presence?.setToolTip(assistantNameOf(config));
+  if (name === "accentTheme" && overlay && !overlay.isDestroyed())
+    overlay.webContents.send("mark", {
+      action: "theme",
+      theme: config.accentTheme || "purple",
+    });
   refreshSettings();
   return settings();
 }
@@ -1708,14 +1713,19 @@ function watchEscape() {
       escapeTime = now;
     });
 }
-function clearOverlay() {
+function clearOverlay({ hideCursor = false } = {}) {
   clearTimeout(clearMarks);
   clearTimeout(pointerTimer);
   if (overlay && !overlay.isDestroyed()) {
-    marks.hide();
-    if (pointing) overlay.setContentProtection(false);
-    pointing = false;
     overlay.webContents.send("clear");
+    if (hideCursor || !ownPointer) {
+      marks.hide();
+      if (pointing || cursorShown) overlay.setContentProtection(false);
+      pointing = false;
+      cursorShown = false;
+    } else {
+      parkPointer();
+    }
   }
 }
 const sharing = createShare(async () => {
@@ -2211,31 +2221,53 @@ function mark(s, center) {
   clearTimeout(pointerTimer);
   if (s.action !== "numbers") clearMarks = setTimeout(clearOverlay, 7000);
 }
-// Opensky's own pointer glides to where it's about to act. It's kept out of
-// screenshots, or the check that nothing changed there would see it.
+// Personal AI's own pointer stays calmly parked in the bottom-right corner
+// when idle, glides smoothly to any target to click, and returns right back.
+// Content protection keeps it out of screenshots so click checks stay exact.
 let pointing = false,
+  cursorShown = false,
   pointerTimer,
   unseen;
+function syncOverlayTheme() {
+  if (!overlay || overlay.isDestroyed()) return;
+  overlay.webContents.send("mark", {
+    action: "theme",
+    theme: config.accentTheme || "purple",
+  });
+}
+function parkPointer() {
+  if (!ownPointer || !overlay || overlay.isDestroyed()) return;
+  clearTimeout(pointerTimer);
+  coverScreen();
+  cursorShown = true;
+  pointing = false;
+  overlay.setContentProtection(true);
+  marks.show();
+  syncOverlayTheme();
+  overlay.webContents.send("mark", { action: "park" });
+}
 async function showPointer({ x, y }, point, bounds) {
   if (!overlay || overlay.isDestroyed()) return;
   clearTimeout(pointerTimer);
   clearTimeout(clearMarks);
   coverScreen();
+  cursorShown = true;
   pointing = true;
   overlay.setContentProtection(true);
   marks.show();
+  syncOverlayTheme();
   const slow = !!config.slow;
   sendMark({ action: "pointer", x, y, slow }, windows && point, bounds);
-  await delay(slow ? 720 : 220);
+  await delay(slow ? 720 : 380);
 }
 function tapPointer() {
   if (pointing) overlay.webContents.send("mark", { action: "tap" });
 }
-// It stays between steps and leaves soon after the work ends.
+// After clicking, hold briefly so the user sees the target, then glide home.
 function restPointer() {
   if (!pointing) return;
   clearTimeout(pointerTimer);
-  pointerTimer = setTimeout(clearOverlay, 900);
+  pointerTimer = setTimeout(parkPointer, 650);
 }
 async function openProgram(name) {
   if (folders.includes(name)) {
@@ -4406,8 +4438,14 @@ else
       overlay.setContentProtection(true);
       const needed = !driver.leftOut(overlay.getNativeWindowHandle());
       overlay.setContentProtection(false);
-      unseen = new Unseen({ win: overlay, needed, showing: () => pointing });
+      unseen = new Unseen({
+        win: overlay,
+        needed,
+        showing: () => cursorShown || pointing,
+      });
     }
+    if (ownPointer)
+      overlay.webContents.once("did-finish-load", () => parkPointer());
     bar = windowFor("bar", compact);
     if (windows) trueFocus(bar, () => driver.active());
     toBar = mail(bar.webContents);
@@ -4519,6 +4557,7 @@ else
         stop(tr("Display changed. Ask again."));
       if (manyScreens) refreshSettings();
       position();
+      if (ownPointer && cursorShown) parkPointer();
     }
     screen.on("display-metrics-changed", displayChanged);
     screen.on("display-removed", (event, display) => {

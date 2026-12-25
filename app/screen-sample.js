@@ -79,10 +79,13 @@ function drawScreen(
   rect,
   detail = false,
   grid = false,
-  background = false,
+  _background = false,
 ) {
   const { x, y, width, height } = rect;
-  const maxEdge = detail ? 1920 : background ? 1280 : 1600;
+  // Keep full-frame dimensions and JPEG quality identical between background
+  // listening frames and request frames so guard.recheck() / patchMatches()
+  // always compare aligned pixels before clicking.
+  const maxEdge = detail ? 1920 : 1600;
   const scale = Math.min(1, maxEdge / Math.max(width, height));
   const w = Math.max(1, Math.round(width * scale));
   const h = Math.max(1, Math.round(height * scale));
@@ -91,7 +94,7 @@ function drawScreen(
   const ctx = canvas.getContext("2d");
   ctx.drawImage(source, x, y, width, height, 0, 0, w, h);
   if (grid && !detail) drawGrid(ctx, w, h);
-  const quality = detail ? 0.92 : background ? 0.76 : 0.86;
+  const quality = detail ? 0.92 : 0.82;
   return canvas.toDataURL("image/jpeg", quality);
 }
 

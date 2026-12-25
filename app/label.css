@@ -109,8 +109,13 @@
   margin: -2px 0 0 -16px;
   position: absolute;
   top: 0;
-  transition: transform var(--motion-quick) var(--ease-out);
+  transition:
+    transform var(--motion-move) var(--ease-out),
+    opacity var(--motion-quick) var(--ease-out);
   width: 34px;
+}
+.pointer.parked {
+  opacity: 0.72;
 }
 .pointer.slow {
   transition-duration: var(--motion-arrive);

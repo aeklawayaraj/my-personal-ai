@@ -385,8 +385,8 @@ test("Gemini triggers onFirstSentence once per turn and drawScreen uses adaptive
     false,
   );
   assert.deepEqual(seen, [
-    { w: 1280, h: 720, type: "image/jpeg", q: 0.76 },
-    { w: 1600, h: 900, type: "image/jpeg", q: 0.86 },
+    { w: 1600, h: 900, type: "image/jpeg", q: 0.82 },
+    { w: 1600, h: 900, type: "image/jpeg", q: 0.82 },
     { w: 1920, h: 1080, type: "image/jpeg", q: 0.92 },
   ]);
 });
