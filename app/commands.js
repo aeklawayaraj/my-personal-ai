@@ -55,11 +55,11 @@ function appName(text) {
 const openHint =
   "Use open only for listed app and folder names. It cannot search. For an unlisted app on Windows, use search_open with the app name — Opensky checks open/taskbar windows first, then launches it through Windows Search. Never substitute a different app.";
 const shortcutHint =
-  "Use press for one key or chord such as down, enter, primary+l or primary+c. Modifiers (primary for Cmd or Ctrl, ctrl, alt, shift, meta) cannot be pressed alone.";
+  "Use press for one key or chord such as down, enter, alt+f4, primary+w, primary+n, primary+t, f5, f11, primary+l or primary+c. Modifiers (primary for Cmd or Ctrl, ctrl, alt, shift, meta) cannot be pressed alone.";
 
 // Every desktop driver accepts these chords.
 const chordPattern =
-  "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)";
+  "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:f(?:1[0-2]|[1-9])|[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)";
 const chordOnly = new RegExp("^" + chordPattern + "$", "i");
 // Models and people spell the same keys many ways. Map every alias onto a
 // canonical chord the drivers and chordPattern already accept.
@@ -251,7 +251,7 @@ function navigation(step) {
     step?.action === "system_info" ||
     step?.action === "media" ||
     (step?.action === "press" &&
-      /^(?:primary\+[0-9tfl=-]|ctrl\+(?:shift\+)?tab|pageup|pagedown|left|right|up|down)$/.test(
+      /^(?:primary\+(?:[0-9tflwnrzxyshjdp=\-]|shift\+[tnrzof])|alt\+(?:f4|tab|left|right)|meta\+(?:e|tab|d|\.)|ctrl\+(?:shift\+)?(?:tab|escape)|ctrl\+meta\+(?:d|f4)|f(?:1[0-2]|[1-9])|pageup|pagedown|left|right|up|down)$/.test(
         step.text,
       ))
   );

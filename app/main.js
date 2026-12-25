@@ -3358,10 +3358,19 @@ function connect() {
       acted = false;
       if (isWorkflow(text)) return inPlace(() => runWorkflow(text, true));
       const stripped = withoutCommandPrefix(text, assistantNameOf(config));
+      const directShortcut =
+        windows && shortcuts.peek(stripped, config.language);
       const quickStep =
         windows &&
-        !shortcuts.peek(stripped, config.language) &&
-        (powerCommand(stripped, process.platform) ||
+        ((directShortcut &&
+          !["click", "double_click", "right_click"].includes(
+            directShortcut.action,
+          ) &&
+          !(
+            directShortcut.action === "press" && directShortcut.text === "enter"
+          ) &&
+          directShortcut) ||
+          powerCommand(stripped, process.platform) ||
           searchOpenCommand(stripped, process.platform));
       if (quickStep) return act([quickStep], true);
       return undefined;

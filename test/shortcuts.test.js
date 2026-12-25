@@ -131,7 +131,14 @@ test("Chinese arrow commands send one key only for an exact request", () => {
 });
 
 test("model shortcuts are checked before any step in the batch runs", () => {
-  for (const text of ["f5", "shift", "alt+", "a+b", "ctrl+--help", "__proto__"])
+  for (const text of [
+    "f99",
+    "shift",
+    "alt+",
+    "a+b",
+    "ctrl+--help",
+    "__proto__",
+  ])
     assert.throws(
       () =>
         validate([
@@ -142,7 +149,19 @@ test("model shortcuts are checked before any step in the batch runs", () => {
       /Unsupported shortcut/,
       text,
     );
-  for (const text of ["primary+[", "Ctrl + Shift + T", "meta+]", "escape"]) {
+  for (const text of [
+    "primary+[",
+    "Ctrl + Shift + T",
+    "meta+]",
+    "escape",
+    "alt+f4",
+    "primary+w",
+    "primary+n",
+    "f5",
+    "f11",
+    "f12",
+    "ctrl+shift+escape",
+  ]) {
     validate([{ action: "press", text }]);
     chord(text);
   }
@@ -192,7 +211,7 @@ test("normalizeShortcut keeps every component, leaving empty ones invalid", () =
     ["a+b", "a+b"],
   ])
     assert.equal(normalizeShortcut(value), normalized, value);
-  for (const text of ["f5", "shift", "ctrl+--help", "__proto__", "plus"])
+  for (const text of ["f99", "shift", "ctrl+--help", "__proto__", "plus"])
     assert.throws(
       () => validate([{ action: "press", text }]),
       /Unsupported shortcut/,
@@ -222,8 +241,33 @@ test("press commands accept key aliases and stay strict about non-chords", () =>
     validate([step]);
     chord(step.text);
   }
-  for (const input of ["press enter then click", "press shift", "press f5"])
+  for (const input of ["press enter then click", "press shift", "press f99"])
     assert.equal(local(input), undefined, input);
+  for (const [input, expected] of [
+    ["close tab", "primary+w"],
+    ["close the tab", "primary+w"],
+    ["close current tab", "primary+w"],
+    ["close window", "alt+f4"],
+    ["close this window", "alt+f4"],
+    ["new window", "primary+n"],
+    ["open a new window", "primary+n"],
+    ["new incognito window", "primary+shift+n"],
+    ["fullscreen", "f11"],
+    ["dev tools", "f12"],
+    ["undo", "primary+z"],
+    ["redo", "primary+y"],
+    ["task manager", "ctrl+shift+escape"],
+    ["file explorer", "meta+e"],
+    ["press alt+f4", "alt+f4"],
+    ["press alt f4", "alt+f4"],
+    ["press ctrl+n", "primary+n".replace("primary", "ctrl")],
+    ["press f5", "f5"],
+  ]) {
+    const step = local(input, "en", "win32");
+    assert.deepEqual(step, { action: "press", text: expected }, input);
+    validate([step]);
+    chord(step.text);
+  }
 });
 test("spoken modifiers keep an exact shortcut local without widening the model contract", () => {
   for (const [input, text] of [

@@ -143,9 +143,9 @@ const mail = /apple\.mail|outlook|thunderbird|spark|airmail|olk(?:\.exe)?$/i;
 const files = /apple\.finder|^explorer(?:\.exe)?$/i;
 
 const editing =
-  /^(?:shift\+)?(?:tab|escape|left|right|up|down|home|end|pageup|pagedown|backspace|[a-z0-9,./=[\]-])$/i;
+  /^(?:shift\+)?(?:f(?:1[0-2]|[1-9])|tab|escape|left|right|up|down|home|end|pageup|pagedown|backspace|[a-z0-9,./=[\]-])$/i;
 const commands =
-  /^(?:primary|ctrl|alt|shift)(?:\+(?:primary|ctrl|alt|shift))?\+(?:tab|left|right|up|down|home|end|pageup|pagedown|[a-z0-9,./=[\]-])$/i;
+  /^(?:primary|ctrl|alt|shift)(?:\+(?:primary|ctrl|alt|shift))?\+(?:f(?:1[0-2]|[1-9])|tab|escape|left|right|up|down|home|end|pageup|pagedown|[a-z0-9,./=[\]-])$/i;
 
 // Return and Space press whatever is focused, so they need to know where.
 function submits(step, app) {
