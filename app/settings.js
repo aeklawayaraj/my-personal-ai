@@ -1070,17 +1070,48 @@ function applyPrefs(next) {
   const top = $("settings").scrollTop;
   const list = () => [...$("settings").querySelectorAll("button, input")];
   const at = list().indexOf(document.activeElement);
+  const drafts = new Map();
+  if (["voiceOutput", "name"].includes(page)) {
+    for (const field of $("settings").querySelectorAll("input.field")) {
+      const label = field.getAttribute("aria-label");
+      if (label) drafts.set(label, field.value);
+    }
+  }
   const [title, back] = titles[page] || [];
   draw1(title, back, pages[page]());
+  if (drafts.size) {
+    for (const field of $("settings").querySelectorAll("input.field")) {
+      const label = field.getAttribute("aria-label");
+      if (drafts.has(label)) field.value = drafts.get(label);
+    }
+  }
   $("settings").scrollTop = top;
   list()[at]?.focus({ preventScroll: true });
 }
 
 $("gear").onclick = () =>
   $("settings").hidden ? openSettings() : closeSettings();
-// Clicking anywhere else closes Settings, in the bar or in another app. Not
-// while that would lose something: text that isn't saved, keys being recorded
-// or a permission people are turning on in the system's own settings.
+function hasUnsavedSettings() {
+  const area = $("settings").querySelector("textarea");
+  if (area && area.value !== prefs.preferences) return true;
+  if (["voiceOutput", "name", "instructions"].includes(page)) {
+    const saved = {
+      [tr("Assistant name")]: prefs.assistantName || "",
+      [tr("Custom TTS URL")]: prefs.ttsEndpoint || "",
+      [tr("Voice ID")]: prefs.ttsVoiceId || "",
+      [tr("API key variable name")]: prefs.ttsApiKeyEnv || "",
+    };
+    for (const field of $("settings").querySelectorAll("input.field")) {
+      const label = field.getAttribute("aria-label");
+      if (Object.hasOwn(saved, label) && field.value !== saved[label])
+        return true;
+    }
+  }
+  return false;
+}
+// Clicking elsewhere inside the bar closes Settings unless doing so would lose
+// unsaved input, recorded keys, or a permission being enabled. Switching to
+// another app leaves Settings open so users can copy and paste into fields.
 function leaveSettings() {
   if (
     $("settings").hidden ||
@@ -1088,12 +1119,10 @@ function leaveSettings() {
     (checking && ["access", "checks"].includes(page))
   )
     return;
-  const area = $("settings").querySelector("textarea");
-  if (area && area.value !== prefs.preferences) return;
+  if (hasUnsavedSettings()) return;
   if (page === "access" && accessRows().some((r) => r.off)) return;
   closeSettings();
 }
-window.addEventListener("blur", leaveSettings);
 panel.addEventListener("pointerdown", ({ target }) => {
   if (!$("settings").contains(target) && !$("gear").contains(target))
     leaveSettings();
