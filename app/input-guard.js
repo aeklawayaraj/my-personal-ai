@@ -196,11 +196,21 @@ async function foreground(
   }
 }
 
-// Notepad can repeat the last VK_PACKET character in a burst. Give the
-// receiving window time to process each code point, including surrogate pairs.
-// The caller must supply the window selected before any approval wait.
-async function typeWindowsText(text, driver, check, delay, target) {
-  for (const character of text) {
+// Type Unicode text safely while checking focus before every chunk.
+// Defaults to 1 code point / 15 ms so strict callers stay unchanged; Windows
+// desktop typing passes chunkSize/delayMs for fast bulk writing.
+async function typeWindowsText(
+  text,
+  driver,
+  check,
+  delay,
+  target,
+  { chunkSize = 1, delayMs = 15 } = {},
+) {
+  const step = Math.max(1, Math.floor(chunkSize));
+  const points = [...text];
+  for (let i = 0; i < points.length; i += step) {
+    const chunk = points.slice(i, i + step).join("");
     await check();
     const { active, passing } = driver;
     const now =
@@ -208,8 +218,8 @@ async function typeWindowsText(text, driver, check, delay, target) {
       (await foreground(active, check, delay, { expected: target, passing }));
     if (!target || now !== target)
       throw Error("Paused · The target changed. Ask again.");
-    await driver.type(character);
-    await delay(15);
+    await driver.type(chunk);
+    await delay(delayMs);
   }
 }
 

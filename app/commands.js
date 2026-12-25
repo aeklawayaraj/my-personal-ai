@@ -174,7 +174,9 @@ const chineseCommands = (language = "auto") =>
 const arrows = { 左: "left", 右: "right", 上: "up", 下: "down" };
 
 function local(input, language, platform = process.platform) {
-  const typed = /^type ([\s\S]+)$/i.exec(input.trimStart());
+  const typed = /^(?:type|dictate|write this:?) ([\s\S]+)$/i.exec(
+    input.trimStart(),
+  );
   if (typed && typed[1].trim()) return { action: "type", text: typed[1] };
   const label = /^label ([\s\S]+)$/i.exec(input.trim());
   if (label) return { action: "label", text: label[1], x: 500, y: 400 };

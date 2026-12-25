@@ -3159,6 +3159,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture) {
           return delay(ms);
         },
         target,
+        { chunkSize: 32, delayMs: 2 },
       );
     else if (a === "type" && linux && driver.keyboardTarget) {
       // These desktops deliver each key to the current window. Never
@@ -3358,6 +3359,11 @@ function connect() {
       acted = false;
       if (isWorkflow(text)) return inPlace(() => runWorkflow(text, true));
       const stripped = withoutCommandPrefix(text, assistantNameOf(config));
+      const directWrite = /^(?:type|dictate|write this:?) ([\s\S]+)$/i.exec(
+        stripped,
+      );
+      if (windows && directWrite?.[1]?.trim())
+        return act([{ action: "type", text: directWrite[1] }], true);
       const directShortcut =
         windows && shortcuts.peek(stripped, config.language);
       const quickStep =

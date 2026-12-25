@@ -481,8 +481,30 @@ function windows() {
       return null;
     },
     type(value) {
-      for (let i = 0; i < value.length; i++)
-        for (const down of [true, false]) key(value.charCodeAt(i), down, true);
+      if (!value) return;
+      const normalized = value.replace(/\r\n?/g, "\n");
+      const units = [];
+      for (let i = 0; i < normalized.length; i++) {
+        const code = normalized.charCodeAt(i);
+        if (code === 10) units.push({ vk: 0x0d, scan: 0, unicode: false });
+        else if (code === 9) units.push({ vk: 0x09, scan: 0, unicode: false });
+        else units.push({ vk: 0, scan: code, unicode: true });
+      }
+      const total = units.length * 2;
+      const buf = Buffer.alloc(total * 40);
+      let idx = 0;
+      for (const u of units) {
+        for (const down of [true, false]) {
+          const base = idx * 40;
+          buf.writeUInt32LE(1, base); // INPUT_KEYBOARD
+          buf.writeUInt16LE(u.vk, base + 8);
+          buf.writeUInt16LE(u.scan, base + 10);
+          buf.writeUInt32LE((u.unicode ? 4 : 0) | (down ? 0 : 2), base + 12);
+          idx++;
+        }
+      }
+      if (send(total, buf, 40) !== total)
+        throw Error("Windows blocked input to this window.");
     },
   };
 }

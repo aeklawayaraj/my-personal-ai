@@ -394,3 +394,31 @@ test("formatSystemInfo returns instant local PC readouts", () => {
     /Unsupported system info query/,
   );
 });
+
+test("typeWindowsText batches chunks for fast bulk writing and dictate/write this parse locally", async () => {
+  const { typeWindowsText } = require("../app/input-guard");
+  const chunks = [];
+  const waits = [];
+  const longText = "Hello fast world! ".repeat(5).trim();
+  await typeWindowsText(
+    longText,
+    { active: () => 1n, type: (chunk) => chunks.push(chunk) },
+    () => {},
+    (ms) => waits.push(ms),
+    1n,
+    { chunkSize: 32, delayMs: 2 },
+  );
+  assert.equal(chunks.join(""), longText);
+  assert.equal(chunks.length, Math.ceil([...longText].length / 32));
+  assert.ok(waits.every((ms) => ms === 2));
+
+  assert.deepEqual(local("dictate hello friend", "en", "win32"), {
+    action: "type",
+    text: "hello friend",
+  });
+  assert.deepEqual(local("write this: quick test", "en", "win32"), {
+    action: "type",
+    text: "quick test",
+  });
+  assert.equal(local("write an email to my boss", "en", "win32"), undefined);
+});
