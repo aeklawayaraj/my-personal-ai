@@ -503,7 +503,7 @@ class Gemini {
       turn.controller.abort();
       this.turn = null;
       clearTimeout(this.timer);
-      this.done(finalReply(turn).trim() || "Done");
+      this.done(finalReply(turn).trim() || "Done", turn.heard?.trim() || "");
       this.renewIfIdle();
     }
   }

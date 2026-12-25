@@ -66,6 +66,7 @@ const {
   openViaWindowsSearch,
 } = require("./windows-apps");
 const { formatSystemInfo } = require("./system-info");
+const { Memory, handleMemoryCommand } = require("./memory");
 const { geminiVoices, synthesizeCustomTts, warmTtsEndpoint } = require("./tts");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -307,7 +308,14 @@ const trace = (text, values) => {
 // even a bare "click" is a numbered selection. Once the badges disappear
 // a retry must never turn it into a plain click or a request to the AI.
 let request,
-  acted = false;
+  acted = false,
+  memoryStore;
+function getMemory() {
+  if (memoryStore) return memoryStore;
+  const dir = typeof app.getPath === "function" ? app.getPath("userData") : "";
+  memoryStore = new Memory(dir ? path.join(dir, "memory.json") : "");
+  return memoryStore;
+}
 function rememberRequest(text) {
   request = {
     text,
@@ -836,6 +844,7 @@ function change(name, value) {
     [
       "language",
       "assistantName",
+      "memoryEnabled",
       "preferences",
       "speed",
       "localVoice",
@@ -889,6 +898,7 @@ function settings() {
     assistantName: config.assistantName || "",
     accentTheme: config.accentTheme || "purple",
     persona: config.persona || "bold",
+    memoryEnabled: config.memoryEnabled !== false,
     preferences: config.preferences || "",
     slow: !!config.slow,
     reviewMode: reviewMode(),
@@ -3325,6 +3335,7 @@ function connect() {
       config.voiceReply !== false &&
         (config.ttsMode === "custom" || config.ttsMode === "windows") &&
         "Keep spoken replies brief (one short sentence unless asked for detail).",
+      config.memoryEnabled !== false && getMemory().contextPrompt(),
       languageInstructions(config.language),
       config.preferences,
       windowOnly.active &&
@@ -3359,6 +3370,13 @@ function connect() {
       acted = false;
       if (isWorkflow(text)) return inPlace(() => runWorkflow(text, true));
       const stripped = withoutCommandPrefix(text, assistantNameOf(config));
+      if (config.memoryEnabled !== false) {
+        const memReply = handleMemoryCommand(stripped, getMemory());
+        if (memReply) {
+          if (config.voiceReply !== false) ui("speak", memReply);
+          return memReply;
+        }
+      }
       const directWrite = /^(?:type|dictate|write this:?) ([\s\S]+)$/i.exec(
         stripped,
       );
@@ -3425,7 +3443,7 @@ function connect() {
       return act(steps);
     },
     // After doing something, a few words are enough. An answer stays open.
-    done: (message) => {
+    done: (message, heard = "") => {
       if (
         message === "Paused · The target changed. Ask again." &&
         voice &&
@@ -3440,6 +3458,10 @@ function connect() {
       }
       if (message.startsWith("Paused · ")) return stop(message);
       const reply = tr(message);
+      if (config.memoryEnabled !== false) {
+        if (heard) getMemory().addMessage("user", heard, "voice");
+        if (reply) getMemory().addMessage("assistant", reply, "ai");
+      }
       finish(
         reply,
         acted && message.length <= 48 && !/[\n?]/.test(message)
@@ -4130,6 +4152,16 @@ ipcMain.on("command", (event, input, editor) => {
     }
     return runBrowser(command);
   }
+  const memStripped = withoutCommandPrefix(input, assistantNameOf(config));
+  if (config.memoryEnabled !== false) {
+    const memReply = handleMemoryCommand(memStripped, getMemory());
+    if (memReply) {
+      finish(memReply, "reply");
+      if (config.voiceReply !== false) ui("speak", memReply);
+      return;
+    }
+    getMemory().addMessage("user", input, "text");
+  }
   rememberRequest(input);
   return run(input, request.number);
 });
@@ -4313,6 +4345,11 @@ async function run(input, command) {
           : await act([step], true);
       if (token === epoch) {
         shortcuts.completed(step);
+        if (config.memoryEnabled !== false) {
+          if (["open", "search_open"].includes(step.action) && step.text)
+            getMemory().recordHabit(step.text);
+          if (result) getMemory().addMessage("assistant", result, "local");
+        }
         const done = tr("Done");
         // Advice about the numbers isn't a success. It goes in the bar.
         const note = step.action === "numbers" && result && result !== done;

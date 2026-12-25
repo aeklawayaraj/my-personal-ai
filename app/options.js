@@ -48,6 +48,7 @@ const options = {
   assistantName: validAssistantName,
   accentTheme: validTheme,
   persona: validPersona,
+  memoryEnabled: flag,
   preferences: (value) => typeof value === "string" && value.length <= 3000,
   show: (value) => ["bar", "dock", "both"].includes(value),
   setupStep: (value) =>
