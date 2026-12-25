@@ -36,8 +36,8 @@ Go to **Settings → Voice → Voice output → Custom** to connect:
 ## Run Locally
 
 ```powershell
-git clone https://github.com/aeklawayaraj/personal-ai.git
-cd personal-ai
+git clone https://github.com/aeklawayaraj/my-personal-ai.git
+cd my-personal-ai
 npm install
 npm start
 ```

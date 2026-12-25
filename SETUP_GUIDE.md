@@ -38,8 +38,8 @@ Welcome! This guide walks you through installing **Personal AI**, connecting a *
 Open **PowerShell** and run:
 
 ```powershell
-git clone https://github.com/aeklawayaraj/personal-ai.git
-cd personal-ai
+git clone https://github.com/aeklawayaraj/my-personal-ai.git
+cd my-personal-ai
 npm install
 npm start
 ```

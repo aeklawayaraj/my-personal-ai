@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { translate } = require("./i18n");
-const repository = "aeklawayaraj/personal-ai";
+const repository = "aeklawayaraj/my-personal-ai";
 const github = "https://github.com/" + repository + "/releases";
 const catalog =
   "https://api.github.com/repos/" + repository + "/releases?per_page=30";

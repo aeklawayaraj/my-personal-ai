@@ -51,7 +51,7 @@
     "npmRebuild": false,
     "publish": {
       "provider": "generic",
-      "url": "https://github.com/aeklawayaraj/personal-ai/releases/latest/download/"
+      "url": "https://github.com/aeklawayaraj/my-personal-ai/releases/latest/download/"
     },
     "mac": {
       "extraResources": [
@@ -199,11 +199,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aeklawayaraj/personal-ai.git"
+    "url": "git+https://github.com/aeklawayaraj/my-personal-ai.git"
   },
-  "homepage": "https://github.com/aeklawayaraj/personal-ai",
+  "homepage": "https://github.com/aeklawayaraj/my-personal-ai",
   "bugs": {
-    "url": "https://github.com/aeklawayaraj/personal-ai/issues"
+    "url": "https://github.com/aeklawayaraj/my-personal-ai/issues"
   },
   "engines": {
     "node": ">=22.13.0"
