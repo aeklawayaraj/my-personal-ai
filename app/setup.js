@@ -270,6 +270,13 @@ const screens = {
     };
     syncSwatches();
 
+    const logoImg = h("img.pai-logo", {
+      src:
+        typeof logoForPersona === "function"
+          ? logoForPersona(selectedPersona)
+          : "../assets/icon.svg",
+      alt: "",
+    });
     const personaEntries = Object.entries(personas).map(([id, p]) => {
       const chip = h(
         "button.pai-chip",
@@ -279,6 +286,8 @@ const screens = {
             selectedPersona = id;
             selectedTheme = p.theme;
             applyTheme(selectedTheme);
+            if (typeof logoForPersona === "function")
+              logoImg.src = logoForPersona(selectedPersona);
             syncSwatches();
             syncPersonas();
             if (!nameInput.value.trim()) nameInput.placeholder = p.defaultName;
@@ -395,7 +404,7 @@ const screens = {
         h(
           "div.pai-head",
           null,
-          h("div.pai-orb", { "aria-hidden": "true" }),
+          logoImg,
           h(
             "div",
             null,

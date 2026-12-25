@@ -218,6 +218,8 @@ class Presence {
         platform: process.platform,
         state: state.text,
         kind: state.kind,
+        name: state.name,
+        logo: state.logo,
         items: entries(state),
       });
     };

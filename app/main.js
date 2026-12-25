@@ -112,6 +112,7 @@ const {
 } = require("./window-only");
 const { computerCheck, desktopCommand } = require("./diagnostics");
 const { setOption, assistantNameOf } = require("./options");
+const { logoForPersona } = require("./themes");
 const { checkKey, inspectServer, localServer } = require("./connections");
 const { trouble, unanswered, unsure } = require("./trouble");
 const { serviceName, isLive } = require("./ai");
@@ -1397,6 +1398,8 @@ function presenceState() {
     updates: !waylandOnly,
     updateReady: !!updates.ready,
     settings: !waylandOnly,
+    name: assistantNameOf(config),
+    logo: logoForPersona(config.persona, ""),
     text: tr("Ready"),
   };
   if (waylandOnly) return state;

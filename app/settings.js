@@ -1059,6 +1059,8 @@ function settingsBack() {
 function applyPrefs(next) {
   prefs = next;
   if (typeof applyTheme === "function") applyTheme(prefs?.accentTheme);
+  if (typeof logoForPersona === "function" && $("logo"))
+    $("logo").src = logoForPersona(prefs?.persona);
   input.lang = prefs.language === "auto" ? "" : prefs.language;
   refresh();
   if (

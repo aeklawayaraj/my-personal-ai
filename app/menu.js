@@ -1,16 +1,19 @@
 // Opensky’s menu. It shows what the main process sends and reports one choice.
 const menu = document.getElementById("menu");
-menuBridge.items(({ platform, state, kind, items }) => {
+menuBridge.items(({ platform, state, kind, name, logo, items }) => {
   setPlatform(platform);
+  const icon = /^logo-[a-z]+\.svg$/.test(logo || "")
+    ? `../assets/${logo}`
+    : "../assets/icon.svg";
   menu.replaceChildren(
     h(
       "header",
       null,
-      h("img", { src: "../assets/icon.svg", alt: "" }),
+      h("img", { src: icon, alt: "" }),
       h(
         "div",
         null,
-        h("b", null, "Opensky"),
+        h("b", null, name || "Personal AI"),
         h("small" + (kind ? "." + kind : ""), null, state),
       ),
     ),

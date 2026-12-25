@@ -94,6 +94,7 @@ const personas = {
     label: "Bold",
     theme: "red",
     defaultName: "Ultron",
+    logo: "logo-bold.svg",
     prompt:
       "You are bold, sharp, confident, and witty with a playful edge. Keep replies punchy and direct.",
   },
@@ -101,6 +102,7 @@ const personas = {
     label: "Calm",
     theme: "blue",
     defaultName: "Jarvis",
+    logo: "logo-calm.svg",
     prompt:
       "You are calm, polished, composed, and quietly witty like a trusted personal aide. Be concise and helpful.",
   },
@@ -108,6 +110,7 @@ const personas = {
     label: "Playful",
     theme: "pink",
     defaultName: "Nova",
+    logo: "logo-playful.svg",
     prompt:
       "You are warm, cheerful, encouraging, and lightly humorous. Keep answers friendly and concise.",
   },
@@ -115,12 +118,22 @@ const personas = {
     label: "Minimal",
     theme: "green",
     defaultName: "Cypher",
+    logo: "logo-minimal.svg",
     prompt:
       "You are crisp, fast, and technical. Answer in the shortest clear phrase possible with zero fluff.",
   },
 };
 
+const defaultLogo = "logo-custom.svg";
 const personaIds = Object.freeze(["custom", ...Object.keys(personas)]);
+
+function logoForPersona(id, prefix = "../assets/") {
+  const file =
+    typeof id === "string" && Object.hasOwn(personas, id)
+      ? personas[id].logo
+      : defaultLogo;
+  return prefix + file;
+}
 
 function validTheme(value) {
   return typeof value === "string" && Object.hasOwn(themes, value);
@@ -157,10 +170,12 @@ if (typeof module !== "undefined") {
     themes,
     themeIds,
     defaultTheme,
+    defaultLogo,
     personas,
     personaIds,
     validTheme,
     validPersona,
+    logoForPersona,
     applyTheme,
   };
 }
