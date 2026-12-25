@@ -2251,7 +2251,16 @@ function syncOverlayTheme() {
 function parkPointer() {
   if (!ownPointer || !overlay || overlay.isDestroyed()) return;
   clearTimeout(pointerTimer);
-  coverScreen();
+  try {
+    coverScreen();
+  } catch {
+    // In "One window only" mode (or before choosing a portal display),
+    // no target window is bound yet — rest the idle pointer on the primary screen.
+    const bounds = primary().bounds;
+    const now = overlay.isVisible() && overlay.getBounds?.();
+    if (!now || ["x", "y"].some((k) => now[k] !== bounds[k]))
+      overlay.setBounds(bounds);
+  }
   cursorShown = true;
   pointing = false;
   overlay.setContentProtection(true);
